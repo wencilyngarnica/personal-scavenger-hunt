@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Scavenger Hunt</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #5a4a9d;
+            --secondary: #d6568f;
+            --accent: #4aecff;
+            --light: #f9f7ff;
+            --dark: #1a1a2e;
+            --success: #2a9d5a;
+            --error: #d64545;
+        }
+
+        /* Reduce motion for accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--light) 0%, #e6e1ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(106, 90, 205, 0.15);
+            overflow: hidden;
+            position: relative;
+            min-height: 600px;
+        }
+
+        .header {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .level-indicator {
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+            background-color: rgba(106, 90, 205, 0.08);
+            gap: 12px;
+        }
+
+        .level-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #d0c9ff;
+            transition: all 0.3s ease;
+        }
+
+        .level-dot.active {
+            background-color: var(--primary);
+            transform: scale(1.3);
+        }
+
+        .level-dot.completed {
+            background-color: var(--success);
+        }
+
+        .content {
+            padding: 40px 30px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .level-content {
+            width: 100%;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .clue-box {
+            background-color: rgba(122, 252, 255, 0.15);
+            border-left: 4px solid var(--accent);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+            line-height: 1.5;
+        }
+
+        .password-form {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .password-label {
+            display: block;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .input-group {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(106, 90, 205, 0.1);
+        }
+
+        .password-input {
+            flex-grow: 1;
+            padding: 18px 25px;
+            border: none;
+            background-color: #f5f3ff;
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+
+        .password-input:focus {
+            outline: 3px solid var(--primary);
+            outline-offset: 2px;
+            background-color: white;
+        }
+
+        .submit-btn {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: 2px solid transparent;
+            padding: 0 35px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:focus {
+            outline: 3px solid var(--dark);
+            outline-offset: 2px;
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            font-weight: 600;
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success {
+            background-color: rgba(42, 157, 90, 0.2);
+            color: var(--success);
+            border-left: 4px solid var(--success);
+            border-right: 4px solid var(--success);
+            display: block;
+        }
+
+        .error {
+            background-color: rgba(214, 69, 69, 0.2);
+            color: var(--error);
+            border-left: 4px solid var(--error);
+            border-right: 4px solid var(--error);
+            display: block;
+        }
+
+        .hint-box {
+            background-color: rgba(255, 126, 179, 0.08);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 25px;
+            font-size: 0.95rem;
+            border-left: 3px solid var(--secondary);
+            display: none;
+        }
+
+        .hint-box.visible {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hint-title {
+            font-weight: 600;
+            color: var(--secondary);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hint-btn {
+            background: linear-gradient(90deg, var(--secondary) 0%, #c94d7a 100%);
+            color: white;
+            border: 2px solid transparent;
+            padding: 12px 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(214, 86, 143, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hint-btn:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(214, 86, 143, 0.4);
+        }
+
+        .hint-btn:focus {
+            outline: 3px solid var(--dark);
+            outline-offset: 2px;
+        }
+
+        .hint-btn:active {
+            transform: translateY(0);
+        }
+
+        .hint-btn.active {
+            background: linear-gradient(90deg, #b6396b 0%, #a03060 100%);
+        }
+
+        .final-gift {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .gift-icon {
+            font-size: 4rem;
+            color: var(--secondary);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .gift-title {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .gift-item {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            border: 2px dashed var(--accent);
+        }
+
+        .playlist-btn, .letter-btn {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(90, 74, 157, 0.3);
+            border: 2px solid transparent;
+        }
+
+        .playlist-btn:hover, .letter-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(90, 74, 157, 0.4);
+        }
+
+        .playlist-btn:focus, .letter-btn:focus {
+            outline: 3px solid var(--dark);
+            outline-offset: 2px;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: var(--secondary);
+            top: 0;
+            opacity: 0;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .content {
+                padding: 30px 20px;
+            }
+            
+            .gift-item {
+                padding: 20px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                border-radius: 15px;
+            }
+            
+            .password-input, .submit-btn {
+                width: 100%;
+                padding: 15px 20px;
+            }
+            
+            .submit-btn {
+                border-radius: 0 0 15px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container" role="main" aria-label="Scavenger Hunt Game">
+        <div class="header">
+            <h1><i class="fas fa-search" aria-hidden="true"></i> Personal Scavenger Hunt</h1>
+            <p>Unlock memories and discover your surprise at the end!</p>
+        </div>
+        
+        <nav class="level-indicator" aria-label="Progress through scavenger hunt levels">
+            <div class="level-dot active" id="dot1" aria-label="Level 1, current level" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="5"></div>
+            <div class="level-dot" id="dot2" aria-label="Level 2" role="progressbar" aria-valuenow="2" aria-valuemin="1" aria-valuemax="5"></div>
+            <div class="level-dot" id="dot3" aria-label="Level 3" role="progressbar" aria-valuenow="3" aria-valuemin="1" aria-valuemax="5"></div>
+            <div class="level-dot" id="dot4" aria-label="Level 4" role="progressbar" aria-valuenow="4" aria-valuemin="1" aria-valuemax="5"></div>
+            <div class="level-dot" id="dot5" aria-label="Level 5" role="progressbar" aria-valuenow="5" aria-valuemin="1" aria-valuemax="5"></div>
+        </nav>
+        
+        <div class="content" role="region" aria-live="polite" aria-label="Current level content">
+            <!-- Level content will be dynamically inserted here -->
+        </div>
+    </main>
+
+    <script>
+        // Scavenger hunt data - customize with personal content
+        const scavengerHuntData = {
+            level1: {
+                clue: "Our journey began in a place with lots of books and quiet corners. What's the name of that cozy spot where we first met?",
+                hint: "Think of a place with the aroma of coffee and the sound of pages turning.",
+                password: "library",
+                nextLevel: "level2"
+            },
+            level2: {
+                clue: "Think of a place with Smell of saltwater and sound of waves",
+                hint: "sea",
+                password: "ocean",
+                nextLevel: "level3"
+            },
+            level3: {
+                clue: "",
+                hint: "It starts with 'M' and rhymes with 'goose'.",
+                password: "moose",
+                nextLevel: "level4"
+            },
+            level4: {
+                clue: "The name of the dish we attempted to cook together that ended up as a delicious disaster?",
+                hint: "It involved lots of cheese, pasta, and a smoke alarm.",
+                password: "lasagna",
+                nextLevel: "final"
+            },
+            final: {
+                title: "🎉 Congratulations! You've unlocked your gift!",
+                gifts: [
+                    {
+                        type: "playlist",
+                        title: "Our Soundtrack",
+                        description: "A collection of songs that remind me of our adventures together.",
+                        link: "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
+                        buttonText: "Listen on Spotify"
+                    },
+                    {
+                        type: "letter",
+                        title: "A Personal Note",
+                        description: "A little message to remind you how awesome you are.",
+                        content: "Dear friend,<br><br>Creating this scavenger hunt reminded me of all the wonderful memories we've shared. From our library meetings to those kitchen disasters, every moment with you is special. Thank you for being an incredible person in my life. Here's to many more adventures together!<br><br>With appreciation,<br>Your friend"
+                    },
+                    {
+                        type: "image",
+                        title: "Memory Lane",
+                        description: "A symbolic representation of our friendship journey.",
+                        imageAlt: "Friendship symbol"
+                    }
+                ]
+            }
+        };
+
+        // Initialize the app
+        let currentLevel = "level1";
+        const contentDiv = document.querySelector('.content');
+        const levelDots = document.querySelectorAll('.level-dot');
+
+        // Initialize the first level
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLevel(currentLevel);
+            updateLevelDots();
+        });
+
+        // Function to load a level
+        function loadLevel(level) {
+            contentDiv.innerHTML = '';
+            
+            if (level === "final") {
+                loadFinalLevel();
+                updateLevelDots();
+                createConfetti();
+                return;
+            }
+            
+            const levelData = scavengerHuntData[level];
+            
+            const levelContent = document.createElement('div');
+            levelContent.className = 'level-content';
+            
+            levelContent.innerHTML = `
+                <h2 style="color: var(--primary); margin-bottom: 20px; font-size: 1.8rem;">Level ${level.charAt(level.length-1)}</h2>
+                <div class="clue-box" role="region" aria-label="Current clue">
+                    <i class="fas fa-lightbulb" style="color: var(--accent); margin-right: 10px;" aria-hidden="true"></i>
+                    ${levelData.clue}
+                </div>
+                <div class="password-form">
+                    <label class="password-label" for="password-input">Enter the password to continue:</label>
+                    <div class="input-group">
+                        <input type="text" class="password-input" placeholder="Type your answer here..." id="password-input" aria-label="Password input for current level">
+                        <button class="submit-btn" id="submit-password" aria-label="Submit password answer">Submit <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="feedback" id="feedback" role="alert" aria-live="assertive" aria-atomic="true"></div>
+                    <button class="hint-btn" id="hint-toggle" aria-expanded="false" aria-controls="hint-box">
+                        <i class="fas fa-lightbulb" aria-hidden="true"></i> Show Hint
+                    </button>
+                    <div class="hint-box" id="hint-box" role="region" aria-label="Hint for current level">
+                        <div class="hint-title"><i class="fas fa-info-circle" aria-hidden="true"></i> Hint</div>
+                        <div>${levelData.hint}</div>
+                    </div>
+                </div>
+            `;
+            
+            contentDiv.appendChild(levelContent);
+            
+            // Add event listener to submit button
+            document.getElementById('submit-password').addEventListener('click', checkPassword);
+            
+            // Allow submitting with Enter key
+            document.getElementById('password-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkPassword();
+                }
+            });
+
+            // Add event listener to hint button
+            document.getElementById('hint-toggle').addEventListener('click', function() {
+                const hintBox = document.getElementById('hint-box');
+                const hintBtn = document.getElementById('hint-toggle');
+                hintBox.classList.toggle('visible');
+                
+                if (hintBox.classList.contains('visible')) {
+                    hintBtn.innerHTML = '<i class="fas fa-lightbulb" aria-hidden="true"></i> Hide Hint';
+                    hintBtn.classList.add('active');
+                    hintBtn.setAttribute('aria-expanded', 'true');
+                } else {
+                    hintBtn.innerHTML = '<i class="fas fa-lightbulb" aria-hidden="true"></i> Show Hint';
+                    hintBtn.classList.remove('active');
+                    hintBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+            
+            updateLevelDots();
+        }
+
+        // Function to load the final level with gifts
+        function loadFinalLevel() {
+            const finalData = scavengerHuntData.final;
+            
+            const finalContent = document.createElement('div');
+            finalContent.className = 'final-gift';
+            
+            let giftsHTML = '';
+            
+            finalData.gifts.forEach(gift => {
+                if (gift.type === "playlist") {
+                    giftsHTML += `
+                        <div class="gift-item">
+                            <h3><i class="fas fa-music" aria-hidden="true"></i> ${gift.title}</h3>
+                            <p>${gift.description}</p>
+                            <a href="${gift.link}" target="_blank" class="playlist-btn" aria-label="${gift.title}: ${gift.description} (opens in new window)">${gift.buttonText}</a>
+                        </div>
+                    `;
+                } else if (gift.type === "letter") {
+                    giftsHTML += `
+                        <div class="gift-item">
+                            <h3><i class="fas fa-envelope-open-text" aria-hidden="true"></i> ${gift.title}</h3>
+                            <p>${gift.description}</p>
+                            <div class="letter-content" style="margin-top: 15px; text-align: left; line-height: 1.6;">${gift.content}</div>
+                        </div>
+                    `;
+                } else if (gift.type === "image") {
+                    giftsHTML += `
+                        <div class="gift-item">
+                            <h3><i class="fas fa-image" aria-hidden="true"></i> ${gift.title}</h3>
+                            <p>${gift.description}</p>
+                            <div style="margin-top: 20px; padding: 20px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 10px;">
+                                <i class="fas fa-heart" style="font-size: 3rem; color: white;" aria-hidden="true"></i>
+                                <p style="color: white; margin-top: 10px; font-weight: 600;">Our Friendship Symbol</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            finalContent.innerHTML = `
+                <div class="gift-icon" role="img" aria-label="Gift icon">
+                    <i class="fas fa-gift" aria-hidden="true"></i>
+                </div>
+                <h2 class="gift-title">${finalData.title}</h2>
+                <p style="font-size: 1.2rem; margin-bottom: 20px; max-width: 600px;">You've successfully completed the scavenger hunt! Here are your personalized gifts:</p>
+                ${giftsHTML}
+                <button class="playlist-btn" id="restart-btn" style="margin-top: 20px;" aria-label="Play the scavenger hunt again">
+                    <i class="fas fa-redo" aria-hidden="true"></i> Play Again
+                </button>
+            `;
+            
+            contentDiv.appendChild(finalContent);
+            
+            // Add event listener to restart button
+            document.getElementById('restart-btn').addEventListener('click', function() {
+                currentLevel = "level1";
+                loadLevel(currentLevel);
+            });
+        }
+
+        // Function to check password
+        function checkPassword() {
+            const input = document.getElementById('password-input');
+            const feedback = document.getElementById('feedback');
+            const levelData = scavengerHuntData[currentLevel];
+            
+            if (input.value.toLowerCase().trim() === levelData.password) {
+                // Correct password
+                feedback.className = "feedback success";
+                feedback.innerHTML = '<i class="fas fa-check-circle"></i> Correct! Unlocking next level...';
+                input.value = '';
+                
+                // Update level dots
+                const currentDot = document.getElementById(`dot${currentLevel.charAt(currentLevel.length-1)}`);
+                currentDot.classList.remove('active');
+                currentDot.classList.add('completed');
+                
+                // Move to next level after a delay
+                setTimeout(() => {
+                    currentLevel = levelData.nextLevel;
+                    loadLevel(currentLevel);
+                }, 1500);
+                
+            } else {
+                // Incorrect password
+                feedback.className = "feedback error";
+                feedback.innerHTML = '<i class="fas fa-times-circle"></i> Not quite right. Try again!';
+                
+                // Shake animation for wrong answer
+                input.style.animation = 'none';
+                setTimeout(() => {
+                    input.style.animation = 'shake 0.5s ease';
+                }, 10);
+            }
+        }
+
+        // Function to update level dots
+        function updateLevelDots() {
+            levelDots.forEach((dot, index) => {
+                dot.classList.remove('active');
+                const levelNum = parseInt(currentLevel.charAt(currentLevel.length-1));
+                
+                // Mark previous levels as completed
+                if (index + 1 < levelNum) {
+                    dot.classList.add('completed');
+                    dot.setAttribute('aria-label', `Level ${index + 1}, completed`);
+                } else if (index + 1 === levelNum && currentLevel !== "final") {
+                    dot.classList.add('active');
+                    dot.setAttribute('aria-label', `Level ${index + 1}, current level`);
+                } else if (currentLevel === "final") {
+                    dot.classList.add('completed');
+                    dot.setAttribute('aria-label', `Level ${index + 1}, completed`);
+                } else {
+                    dot.setAttribute('aria-label', `Level ${index + 1}`);
+                }
+            });
+        }
+
+        // Create confetti animation for final level
+        function createConfetti() {
+            const container = document.querySelector('.container');
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                
+                // Random colors
+                const colors = ['#6a5acd', '#ff7eb3', '#7afcff', '#42d392', '#ffd166'];
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Random position
+                confetti.style.left = Math.random() * 100 + '%';
+                
+                // Random size
+                const size = Math.random() * 10 + 5;
+                confetti.style.width = size + 'px';
+                confetti.style.height = size + 'px';
+                
+                // Random animation
+                const animationDuration = Math.random() * 3 + 2;
+                const animationDelay = Math.random() * 2;
+                
+                confetti.style.animation = `
+                    fall ${animationDuration}s ease ${animationDelay}s forwards,
+                    fadeOut 0.5s ease ${animationDuration + animationDelay - 0.5}s forwards
+                `;
+                
+                // Add keyframes for fall animation
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes fall {
+                        0% {
+                            top: -20px;
+                            opacity: 1;
+                            transform: rotate(0deg);
+                        }
+                        100% {
+                            top: 100%;
+                            opacity: 0;
+                            transform: rotate(${Math.random() * 360}deg);
+                        }
+                    }
+                    @keyframes fadeOut {
+                        to { opacity: 0; }
+                    }
+                `;
+                
+                document.head.appendChild(style);
+                container.appendChild(confetti);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, (animationDuration + animationDelay) * 1000);
+            }
+        }
+    </script>
+</body>
+</html>
