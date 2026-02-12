@@ -3,127 +3,246 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Scavenger Hunt</title>
+    <title>Scavenger Hunt </title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        /* ---------- SAME BEAUTIFUL STYLE (kept intact) ---------- */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         :root {
-            --primary: #5a4a9d;
-            --secondary: #d6568f;
-            --accent: #4aecff;
-            --light: #f9f7ff;
-            --dark: #1a1a2e;
-            --success: #2a9d5a;
-            --error: #d64545;
-        }
-
-        /* Reduce motion for accessibility */
-        @media (prefers-reduced-motion: reduce) {
-            * {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
+            --primary: #6a5acd;
+            --secondary: #ff7eb3;
+            --accent: #7afcff;
+            --light: #cd171d;
+            --dark: #3a2c6e;
+            --success: #9c0c11;
+            --error: #ff6b6b;
+            --notebook-line: #e1d9f2;
+            --paper: #fffcf9;
+            --wheel-1: #ffb3ba;
+            --wheel-2: #ffdfba;
+            --wheel-3: #ffffba;
+            --wheel-4: #baffc9;
+            --wheel-5: #a0e7e5;
+            --wheel-6: #bae1ff;
+            --wheel-7: #d0b2ff;
+            --wheel-8: #ffb7d1;
         }
 
         body {
-            background: linear-gradient(135deg, var(--light) 0%, #e6e1ff 100%);
+            background: linear-gradient(135deg, #fce8f0 0%, #e8dcff 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
-            color: var(--dark);
+            font-family: 'Segoe UI', 'Courier New', monospace;
         }
 
         .container {
-            max-width: 800px;
+            max-width: 900px;
             width: 100%;
-            background-color: white;
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(106, 90, 205, 0.15);
+            background-color: var(--paper);
+            border-radius: 24px 24px 20px 20px;
+            box-shadow: 0 20px 40px rgba(106, 90, 205, 0.2);
             overflow: hidden;
             position: relative;
-            min-height: 600px;
+            min-height: 650px;
+            background-image: repeating-linear-gradient(
+                var(--notebook-line) 0px,
+                var(--notebook-line) 1px,
+                transparent 1px,
+                transparent 32px
+            );
+            background-size: 100% 32px;
+            border: 1px solid rgba(106, 90, 205, 0.2);
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            left: 28px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(255, 126, 179, 0.2);
+            box-shadow: -1px 0 0 rgba(255, 107, 107, 0.1);
+            pointer-events: none;
+            z-index: 2;
         }
 
         .header {
             background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
             color: white;
-            padding: 25px;
+            padding: 20px 30px;
             text-align: center;
+            position: relative;
+            z-index: 10;
+            border-bottom: 4px solid rgba(255, 255, 255, 0.3);
         }
 
         .header h1 {
-            font-size: 2.2rem;
-            margin-bottom: 10px;
+            font-size: 2rem;
+            margin-bottom: 8px;
             text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
         }
 
         .header p {
-            font-size: 1.1rem;
-            opacity: 0.9;
+            font-size: 1rem;
+            opacity: 0.95;
+            font-style: italic;
+        }
+
+        .heart-progress-container {
+            background: rgba(255, 240, 245, 0.8);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px dashed var(--secondary);
+            backdrop-filter: blur(4px);
+            z-index: 15;
+            position: relative;
+        }
+
+        .heart-counter {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .heart-icons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .heart-icon {
+            font-size: 1.8rem;
+            color: #ffb7c5;
+            transition: all 0.2s ease;
+        }
+
+        .heart-icon.found {
+            color: #e51029;
+            filter: drop-shadow(0 0 6px #f0f082);
+            transform: scale(1.2);
         }
 
         .level-indicator {
             display: flex;
             justify-content: center;
-            padding: 15px;
-            background-color: rgba(106, 90, 205, 0.08);
-            gap: 12px;
+            padding: 15px 15px 8px;
+            background-color: rgba(255, 248, 250, 0.7);
+            gap: 14px;
+            border-bottom: 1px dashed var(--primary);
+            position: relative;
+            z-index: 9;
         }
 
         .level-dot {
-            width: 12px;
-            height: 12px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
-            background-color: #d0c9ff;
+            background-color: #ddd2f0;
             transition: all 0.3s ease;
+            border: 2px solid transparent;
         }
 
         .level-dot.active {
             background-color: var(--primary);
-            transform: scale(1.3);
+            transform: scale(1.4);
+            box-shadow: 0 0 0 2px rgba(106,90,205,0.2);
         }
 
         .level-dot.completed {
             background-color: var(--success);
+            border-color: white;
         }
 
         .content {
-            padding: 40px 30px;
-            min-height: 400px;
+            padding: 30px 35px;
+            min-height: 450px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
+            position: relative;
+            z-index: 8;
+            background-color: transparent;
+        }
+
+        .hidden-heart {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #ff98a8;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            cursor: pointer;
+            border: 2px solid white;
+            opacity: 0.12;
+            transition: opacity 0.2s ease, transform 0.2s, background 0.2s;
+            pointer-events: auto;
+            z-index: 70;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.02);
+            animation: pulse-glow 3s infinite;
+        }
+
+        .hidden-heart:hover,
+        .hidden-heart:focus {
+            opacity: 0.98 !important;
+            background: #ff5c8a;
+            transform: scale(1.1);
+        }
+
+        .hidden-heart.found {
+            background: #f9f99c;
+            opacity: 1 !important;
+            transform: scale(1.15);
+            box-shadow: 0 0 0 6px rgba(253, 253, 150, 0.5);
+            pointer-events: none;
+            animation: none;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 5px #ffb6c1; }
+            50% { box-shadow: 0 0 18px #ff7eb3; }
+            100% { box-shadow: 0 0 5px #ffb6c1; }
         }
 
         .level-content {
             width: 100%;
-            animation: fadeIn 0.8s ease;
+            animation: fadeIn 0.6s ease;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            padding: 25px;
+            border-radius: 24px;
+            border: 1px solid rgba(255,126,179,0.2);
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
+            from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         .clue-box {
-            background-color: rgba(122, 252, 255, 0.15);
-            border-left: 4px solid var(--accent);
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 30px;
-            font-size: 1.2rem;
-            line-height: 1.5;
+            background: rgba(255, 244, 250, 0.7);
+            border-left: 6px solid var(--accent);
+            padding: 18px 22px;
+            border-radius: 16px 8px 16px 8px;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            text-align: left;
         }
 
         .password-form {
@@ -134,597 +253,1026 @@
 
         .password-label {
             display: block;
-            margin-bottom: 15px;
-            font-size: 1.1rem;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
             color: var(--dark);
             font-weight: 600;
+            letter-spacing: 2px;
         }
 
         .input-group {
             display: flex;
             margin-bottom: 20px;
-            border-radius: 50px;
+            border-radius: 60px;
             overflow: hidden;
-            box-shadow: 0 5px 15px rgba(106, 90, 205, 0.1);
+            box-shadow: 0 4px 12px rgba(106, 90, 205, 0.08);
+            border: 1px solid rgba(255,126,179,0.3);
         }
 
         .password-input {
             flex-grow: 1;
-            padding: 18px 25px;
+            padding: 15px 25px;
             border: none;
-            background-color: #f5f3ff;
-            font-size: 1.1rem;
+            background-color: #ffe3f0;
+            font-size: 1rem;
             color: var(--dark);
+            font-family: 'Courier New', monospace;
         }
 
         .password-input:focus {
-            outline: 3px solid var(--primary);
-            outline-offset: 2px;
+            outline: 2px solid var(--primary);
             background-color: white;
         }
 
         .submit-btn {
             background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
             color: white;
-            border: 2px solid transparent;
-            padding: 0 35px;
+            border: none;
+            padding: 0 30px;
             cursor: pointer;
-            font-size: 1.1rem;
+            font-size: 1rem;
             font-weight: 600;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
         }
 
         .submit-btn:hover {
-            opacity: 0.85;
+            opacity: 0.9;
             transform: translateY(-2px);
         }
 
-        .submit-btn:focus {
-            outline: 3px solid var(--dark);
-            outline-offset: 2px;
-        }
-
-        .submit-btn:active {
-            transform: translateY(0);
-        }
-
         .feedback {
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 20px;
+            padding: 12px 20px;
+            border-radius: 40px;
+            margin-top: 15px;
             display: none;
             font-weight: 600;
             animation: popIn 0.4s ease;
         }
 
-        @keyframes popIn {
-            0% { transform: scale(0.8); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
         .success {
-            background-color: rgba(42, 157, 90, 0.2);
-            color: var(--success);
-            border-left: 4px solid var(--success);
-            border-right: 4px solid var(--success);
+            background-color: rgba(66, 211, 146, 0.12);
+            color: #2f6b4a;
+            border-left: 4px solid #b3f0a8;
             display: block;
         }
 
         .error {
-            background-color: rgba(214, 69, 69, 0.2);
-            color: var(--error);
+            background-color: rgba(255, 107, 107, 0.1);
+            color: #b34141;
             border-left: 4px solid var(--error);
-            border-right: 4px solid var(--error);
             display: block;
         }
 
         .hint-box {
-            background-color: rgba(255, 126, 179, 0.08);
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 25px;
-            font-size: 0.95rem;
-            border-left: 3px solid var(--secondary);
-            display: none;
-        }
-
-        .hint-box.visible {
-            display: block;
-            animation: slideDown 0.3s ease;
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .hint-title {
-            font-weight: 600;
-            color: var(--secondary);
-            margin-bottom: 5px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .hint-btn {
-            background: linear-gradient(90deg, var(--secondary) 0%, #c94d7a 100%);
-            color: white;
-            border: 2px solid transparent;
-            padding: 12px 28px;
-            border-radius: 50px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
+            background: rgba(255, 225, 240, 0.5);
+            border-radius: 20px;
+            padding: 14px 20px;
             margin-top: 20px;
-            box-shadow: 0 5px 15px rgba(214, 86, 143, 0.3);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .hint-btn:hover {
-            opacity: 0.85;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(214, 86, 143, 0.4);
-        }
-
-        .hint-btn:focus {
-            outline: 3px solid var(--dark);
-            outline-offset: 2px;
-        }
-
-        .hint-btn:active {
-            transform: translateY(0);
-        }
-
-        .hint-btn.active {
-            background: linear-gradient(90deg, #b6396b 0%, #a03060 100%);
+            font-size: 0.95rem;
+            border-left: 4px solid var(--secondary);
+            text-align: left;
         }
 
         .final-gift {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(6px);
+            border-radius: 40px;
+            padding: 25px;
+            border: 2px solid white;
+            width: 100%;
+        }
+
+        .letter-content {
+            background: #ffe7f0;
+            padding: 25px;
+            border-radius: 32px 16px 48px 16px;
+            font-family: 'Courier New', cursive, sans-serif;
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #3a2c4a;
+            box-shadow: 0 10px 0 #d49baa;
+            text-align: left;
+            margin-top: 15px;
+        }
+
+        .playlist-btn {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            margin-top: 25px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid white;
+        }
+
+        .playlist-btn:hover {
+            background: var(--secondary);
+            transform: scale(1.02);
+        }
+
+        .wheel-section {
+            background: rgba(255,245,250,0.9);
+            border-radius: 40px;
+            padding: 25px 20px;
+            margin-top: 25px;
+            backdrop-filter: blur(4px);
+            border: 2px solid rgba(255,126,179,0.2);
+            width: 100%;
+        }
+
+        .wheel-container {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 30px;
+            justify-content: center;
+            gap: 20px;
         }
 
-        .gift-icon {
-            font-size: 4rem;
-            color: var(--secondary);
-            animation: bounce 2s infinite;
+        .canvas-wrapper {
+            position: relative;
+            display: flex;
+            justify-content: center;
         }
 
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-15px); }
-        }
-
-        .gift-title {
-            font-size: 2.2rem;
-            color: var(--primary);
-            margin-bottom: 10px;
-        }
-
-        .gift-item {
-            background-color: white;
-            border-radius: 15px;
-            padding: 25px;
+        #wheelCanvas {
+            max-width: 280px;
+            max-height: 280px;
             width: 100%;
-            max-width: 500px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
-            margin-bottom: 20px;
-            border: 2px dashed var(--accent);
+            height: auto;
+            border-radius: 50%;
+            box-shadow: 0 8px 0 rgba(106,90,205,0.15), 0 10px 30px rgba(255,126,179,0.3);
+            transition: box-shadow 0.3s;
+            background: #fdeaf2;
         }
 
-        .playlist-btn, .letter-btn {
-            display: inline-block;
-            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+        .spin-btn {
+            background: linear-gradient(45deg, #ff6b8b, #ffa07a);
+            border: none;
             color: white;
-            padding: 15px 30px;
+            padding: 16px 35px;
+            font-size: 1.4rem;
             border-radius: 50px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1.1rem;
-            margin-top: 15px;
-            transition: all 0.3s ease;
-            box-shadow: 0 5px 15px rgba(90, 74, 157, 0.3);
-            border: 2px solid transparent;
+            font-weight: bold;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 0 #b3545c;
+            transition: 0.07s;
+            cursor: pointer;
+            border: 2px solid white;
+            margin: 10px 0 5px;
         }
 
-        .playlist-btn:hover, .letter-btn:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(90, 74, 157, 0.4);
+        .spin-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 2px 0 #b3545c;
         }
 
-        .playlist-btn:focus, .letter-btn:focus {
-            outline: 3px solid var(--dark);
-            outline-offset: 2px;
+        .spin-btn:disabled {
+            opacity: 0.6;
+            transform: none;
+            box-shadow: 0 8px 0 #b3545c;
+            cursor: not-allowed;
         }
 
+        .wheel-result {
+            font-size: 1.3rem;
+            background: #fbe9f0;
+            padding: 15px 20px;
+            border-radius: 60px;
+            border: 3px dashed var(--primary);
+            color: var(--dark);
+            margin-top: 10px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .image-style {
+            width: 100%;
+            max-width: 280px;
+            border-radius: 20px;
+            margin: 15px 0 5px;
+            border: 4px solid white;
+            box-shadow: 0 8px 0 rgba(106,90,205,0.2);
+            transition: all 0.5s ease;
+        }
+
+        .level-image-hidden {
+            display: none;
+        }
+
+        .hide {
+            display: none !important;
+        }
+
+        .blocker-message {
+            background: rgba(255,220,240,0.7);
+            padding: 30px;
+            border-radius: 40px;
+            font-size: 1.3rem;
+            border: 3px dashed var(--primary);
+            color: var(--dark);
+            width: 100%;
+        }
+
+        @keyframes fall {
+            0% { top: -20px; opacity: 1; transform: rotate(0deg); }
+            100% { top: 100%; opacity: 0; transform: rotate(360deg); }
+        }
+        
         .confetti {
             position: absolute;
-            width: 15px;
-            height: 15px;
-            background-color: var(--secondary);
-            top: 0;
-            opacity: 0;
+            width: 10px;
+            height: 10px;
+            opacity: 0.9;
+            z-index: 999;
+            pointer-events: none;
+            animation: fall 3s ease forwards;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-3px); }
+            100% { transform: translateX(0); }
         }
 
         @media (max-width: 600px) {
-            .container {
-                border-radius: 15px;
-            }
-            
-            .header h1 {
-                font-size: 1.8rem;
-            }
-            
-            .content {
-                padding: 30px 20px;
-            }
-            
-            .gift-item {
-                padding: 20px;
-            }
-            
-            .input-group {
-                flex-direction: column;
-                border-radius: 15px;
-            }
-            
-            .password-input, .submit-btn {
-                width: 100%;
-                padding: 15px 20px;
-            }
-            
-            .submit-btn {
-                border-radius: 0 0 15px 15px;
-            }
+            .container { border-radius: 16px; }
+            .header h1 { font-size: 1.6rem; }
+            .content { padding: 25px 18px; }
+            .hidden-heart { width: 40px; height: 40px; font-size: 1.5rem; }
+        }
+        .photo {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fff;
+            margin-bottom: 15px;
+        }
+
+        /* ------ LEVEL 5 : IMAGE & POEM section (special) ------ */
+        .level5-container {
+            width: 100%;
+            background: rgba(255,255,250,0.7);
+            backdrop-filter: blur(6px);
+            border-radius: 48px 20px 48px 20px;
+            padding: 30px 20px;
+            border: 2px solid white;
+            box-shadow: 0 8px 0 #d49baa33;
+        }
+
+        .poem-image-grid {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .poem-card {
+            background: #fef7e9;
+            padding: 24px 20px;
+            border-radius: 32px 8px 32px 8px;
+            box-shadow: 0 12px 0 #ffb7c599;
+            flex: 1 1 240px;
+            text-align: left;
+            font-style: italic;
+            border: 2px solid white;
+        }
+
+        .poem-title {
+            font-size: 1.5rem;
+            color: #b34180;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-family: cursive;
+        }
+
+        .poem-text {
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: #2c1e3a;
+            font-family: 'Courier New', monospace;
+        }
+
+        .memory-image-frame {
+            border-radius: 28px 28px 48px 28px;
+            background: white;
+            padding: 12px;
+            box-shadow: 0 12px 0 #ffe0b5;
+            border: 1px solid #ffe5f0;
+            flex: 0 0 220px;
+        }
+
+        .memory-image-frame img {
+            width: 100%;
+            border-radius: 20px;
+            border: 4px solid #ffe4ec;
+            display: block;
+        }
+
+        .dedication-note {
+            background: #ffecf0;
+            border-left: 12px solid var(--secondary);
+            padding: 20px;
+            border-radius: 24px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #2d1b46;
+            margin: 25px 0 15px;
         }
     </style>
+    <!-- 🎵 AUDIO ELEMENTS FOR SOUND EFFECTS (added) 🎵 -->
+    <audio id="successSound" preload="auto">
+        <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+        <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/mpeg">
+    </audio>
+    <audio id="errorSound" preload="auto">
+        <source src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" type="audio/ogg">
+        <source src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" type="audio/mpeg">
+    </audio>
+    <audio id="heartSound" preload="auto">
+        <source src="https://actions.google.com/sounds/v1/cartoon/pop.ogg" type="audio/ogg">
+    </audio>
 </head>
 <body>
-    <main class="container" role="main" aria-label="Scavenger Hunt Game">
+    
+    <div class="container" id="mainContainer">
         <div class="header">
-            <h1><i class="fas fa-search" aria-hidden="true"></i> Personal Scavenger Hunt</h1>
-            <p>Unlock memories and discover your surprise at the end!</p>
+            <h1><i class="fas fa-heart"></i> Heart Hunt</h1>
         </div>
         
-        <nav class="level-indicator" aria-label="Progress through scavenger hunt levels">
-            <div class="level-dot active" id="dot1" aria-label="Level 1, current level" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="5"></div>
-            <div class="level-dot" id="dot2" aria-label="Level 2" role="progressbar" aria-valuenow="2" aria-valuemin="1" aria-valuemax="5"></div>
-            <div class="level-dot" id="dot3" aria-label="Level 3" role="progressbar" aria-valuenow="3" aria-valuemin="1" aria-valuemax="5"></div>
-            <div class="level-dot" id="dot4" aria-label="Level 4" role="progressbar" aria-valuenow="4" aria-valuemin="1" aria-valuemax="5"></div>
-            <div class="level-dot" id="dot5" aria-label="Level 5" role="progressbar" aria-valuenow="5" aria-valuemin="1" aria-valuemax="5"></div>
-        </nav>
-        
-        <div class="content" role="region" aria-live="polite" aria-label="Current level content">
-            <!-- Level content will be dynamically inserted here -->
+        <div class="heart-progress-container" id="heartProgress">
+            <span class="heart-counter"><span id="heartsFoundCount">0</span>/3 hearts found</span>
+            <div class="heart-icons" id="heartIcons">
+                <i class="fas fa-heart heart-icon" id="heartIcon1"></i>
+                <i class="fas fa-heart heart-icon" id="heartIcon2"></i>
+                <i class="fas fa-heart heart-icon" id="heartIcon3"></i>
+            </div>
+            <img 
+                src="https://ugokawaii.com/wp-content/uploads/2022/10/cupid.gif" 
+                alt="Friendship Photo" 
+                class="photo"
+            >
         </div>
-    </main>
+        
+        <div class="level-indicator hide" id="levelIndicator">
+            <div class="level-dot" id="dot1"></div>
+            <div class="level-dot" id="dot2"></div>
+            <div class="level-dot" id="dot3"></div>
+            <div class="level-dot" id="dot4"></div>
+            <div class="level-dot" id="dot5"></div>
+        </div>
+        
+        <div class="content" id="mainContent"></div>
+    </div>
+
+    <div id="heartHuntMessage" class="blocker-message" style="display: none;">
+        <i class="fas fa-heart" style="font-size:3rem; color:var(--secondary);"></i>
+        <h2 style="margin:20px 0;">Find 3 hearts hidden on the page</h2>
+        <p style="font-size:1.2rem; margin-bottom:10px;">✨ they shimmer, they hide – tap gently ✨</p>
+        <p style="font-style:italic;">mouse or [tap]</p>
+    </div>
 
     <script>
-        // Scavenger hunt data - customize with personal content
-        const scavengerHuntData = {
-            level1: {
-                clue: "Our journey began in a place with lots of books and quiet corners. What's the name of that cozy spot where we first met?",
-                hint: "Think of a place with the aroma of coffee and the sound of pages turning.",
-                password: "library",
-                nextLevel: "level2"
-            },
-            level2: {
-                clue: "8-letter word for a common Valentine's Day gift.",
-                hint: "Sweet indulgence",
-                password: "chocolate",
-                nextLevel: "level3"
-            },
-            level3: {
-                clue: "4-letter word for a symbol of love.",
-                hint: "It's a common Valentine's icon",
-                password: "heart",
-                nextLevel: "level4"
-            },
-            level4: {
-                clue: "4-letter word for a classic Valentine's Day gift.",
-                hint: "It's a flower of love",
-                password: "rose",
-                nextLevel: "final"
-            },
-            final: {
-                title: "🎉 Congratulations! You've unlocked your gift!",
-                gifts: [
-                    {
-                        type: "playlist",
-                        title: "Our Soundtrack",
-                        description: "A collection of songs that remind me of our adventures together.",
-                        link: "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M",
-                        buttonText: "Listen on Spotify"
-                    },
-                    {
-                        type: "letter",
-                        title: "A Personal Note",
-                        description: "A little message to remind you how awesome you are.",
-                        content: "Dear friend,<br><br>Creating this scavenger hunt reminded me of all the wonderful memories we've shared. From our library meetings to those kitchen disasters, every moment with you is special. Thank you for being an incredible person in my life. Here's to many more adventures together!<br><br>With appreciation,<br>Your friend"
-                    },
-                    {
-                        type: "image",
-                        title: "Memory Lane",
-                        description: "A symbolic representation of our friendship journey.",
-                        imageAlt: "Friendship symbol"
+        (function() {
+            "use strict";
+
+            // ---------- SOUND HELPER (added) ----------
+            function playSound(type) {
+                try {
+                    let soundId = (type === 'success') ? 'successSound' : (type === 'error') ? 'errorSound' : 'heartSound';
+                    let audio = document.getElementById(soundId);
+                    if (audio) {
+                        audio.currentTime = 0; // rewind
+                        audio.volume = 0.35; // soft but clear
+                        audio.play().catch(e => console.log("sound play blocked: ", e));
                     }
-                ]
+                } catch (e) {}
             }
-        };
 
-        // Initialize the app
-        let currentLevel = "level1";
-        const contentDiv = document.querySelector('.content');
-        const levelDots = document.querySelectorAll('.level-dot');
+            // ---------- HEART HUNT STATE ----------
+            let heartsFound = 0;
+            const MAX_HEARTS = 3;
+            let heartsUnlocked = false;
 
-        // Initialize the first level
-        document.addEventListener('DOMContentLoaded', function() {
-            loadLevel(currentLevel);
-            updateLevelDots();
-        });
+            const scavengerHuntData = {
+                level1: {
+                    clue: "Our journey began in a place with lots of books and quiet corners. Where did we first meet, among the shelves and whispers?",
+                    hint: "Think of a spot with the aroma of coffee and the sound of pages turning. small letter please",
+                    password: "library",
+                    image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=600&auto=format",
+                    nextLevel: "level2"
+                },
+                level2: {
+                    clue: "Our journey began in a place shaped by endless paths, where we walked in circles and talked about dreams. What do you call that open, rounded space?",
+                    hint: "It's not a building—think of a smooth, stretched circle.",
+                    password: "oval",
+                    image: "https://tse4.mm.bing.net/th/id/OIP.nEgVgdIq72c4urHyqaQR5QHaEo?pid=Api&h=220&P=0",
+                    nextLevel: "level3"
+                },
+                level3: {
+                    clue: "Among the soft clicks of keyboards and the warm glow of monitors, we found our little world. Where did our hearts connect between lines of code?",
+                    hint: "It's a lab full of computers… and memories.",
+                    password: "complab",
+                    image: "https://tse1.mm.bing.net/th/id/OIP.FoeEfVE7piYmUpJw_myIogHaDg?pid=Api&h=220&P=0",
+                    nextLevel: "level4"
+                },
+                level4: {
+                    clue: "After long days of classes and work, we shared meals, laughter, and little secrets in a lively place full of flavors. Where did these sweet moments happen?",
+                    hint: "A place with tables, food counters, and the smell of your favorite snacks.",
+                    password: "canteen",
+                    image: "https://aurigaresearch.com/wp-content/uploads/2016/10/School-Canteen.jpg",
+                    nextLevel: "level5"
+                },
+                // 🆕✨ LEVEL 5: IMAGE & POEM SECTION 
+                level5: {
+                    clue: "One sunset, we sat beneath the old acacia tree and you told me a poem. Where did we watch the sky turn gold and pink?",
+                    hint: "Hint: beside the school oval, there's a bench under the tree.",
+                    password: "acacia",
+                    image: "http://gallery.yopriceville.com/var/resizes/Animated-Gif-Images/Beautiful_Tree_Gif_Animation.gif?m=1395313203", 
+                    poemTitle: "🌇 Under the Acacia",
+                    poemLines: [
+                        "The leaves whispered your name,",
+                        "golden hours wrapped in flame.",
+                        "You spoke of stars yet to rise,",
+                        "I saw forever in your eyes."
+                    ],
+                    nextLevel: "final"
+                },
+                final: {}
+            };
 
-        // Function to load a level
-        function loadLevel(level) {
-            contentDiv.innerHTML = '';
-            
-            if (level === "final") {
-                loadFinalLevel();
-                updateLevelDots();
-                createConfetti();
-                return;
+            // DOM elements
+            const heartCountSpan = document.getElementById('heartsFoundCount');
+            const heartIcons = {
+                1: document.getElementById('heartIcon1'),
+                2: document.getElementById('heartIcon2'),
+                3: document.getElementById('heartIcon3')
+            };
+            const levelIndicator = document.getElementById('levelIndicator');
+            const mainContent = document.getElementById('mainContent');
+            const heartHuntMsg = document.getElementById('heartHuntMessage');
+
+            // Initialize message
+            if (heartHuntMsg && mainContent && !mainContent.contains(heartHuntMsg)) {
+                mainContent.appendChild(heartHuntMsg);
             }
-            
-            const levelData = scavengerHuntData[level];
-            
-            const levelContent = document.createElement('div');
-            levelContent.className = 'level-content';
-            
-            levelContent.innerHTML = `
-                <h2 style="color: var(--primary); margin-bottom: 20px; font-size: 1.8rem;">Level ${level.charAt(level.length-1)}</h2>
-                <div class="clue-box" role="region" aria-label="Current clue">
-                    <i class="fas fa-lightbulb" style="color: var(--accent); margin-right: 10px;" aria-hidden="true"></i>
-                    ${levelData.clue}
-                </div>
-                <div class="password-form">
-                    <label class="password-label" for="password-input">🤴👸</label>
-                    <div class="input-group">
-                        <input type="text" class="password-input" placeholder="Type your answer here..." id="password-input" aria-label="Password input for current level">
-                        <button class="submit-btn" id="submit-password" aria-label="Submit password answer">Submit <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
-                    </div>
-                    <div class="feedback" id="feedback" role="alert" aria-live="assertive" aria-atomic="true"></div>
-                    <button class="hint-btn" id="hint-toggle" aria-expanded="false" aria-controls="hint-box">
-                        <i class="fas fa-lightbulb" aria-hidden="true"></i> Show Hint
-                    </button>
-                    <div class="hint-box" id="hint-box" role="region" aria-label="Hint for current level">
-                        <div class="hint-title"><i class="fas fa-info-circle" aria-hidden="true"></i> Hint</div>
-                        <div>${levelData.hint}</div>
-                    </div>
-                </div>
-            `;
-            
-            contentDiv.appendChild(levelContent);
-            
-            // Add event listener to submit button
-            document.getElementById('submit-password').addEventListener('click', checkPassword);
-            
-            // Allow submitting with Enter key
-            document.getElementById('password-input').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    checkPassword();
+            if (heartHuntMsg) heartHuntMsg.style.display = 'block';
+
+            let currentLevel = "level1";
+
+            // ---------- WHEEL VARIABLES (global) ----------
+            const wheelSegments = [
+                "💖 I love you more than chocolate… but please don’t make me prove it.", 
+                "🌸 Gihigugma tika sama sa bata nga ganahan kaayo og cake.", 
+                "✨  Gugma nako nimo pareho sa WiFi signal—strong kung naa ka, hinay kung wala ka.", 
+                "🎁 Secret Date", 
+                "💌 My love for you is like instant noodles—simple but delicious.", 
+                "🌹 You are my sunshine on gloomy days… and sometimes the rain too.", 
+                "🍫I love you even when you’re sometimes annoying.", 
+                "☕ try again !"
+            ];
+            const segmentColors = ["#ffb3ba","#ffdfba","#ffffba","#baffc9","#a0e7e5","#bae1ff","#d0b2ff","#ffb7d1"];
+            let wheelCanvas = null;
+            let ctx = null;
+            let spinning = false;
+            let currentAngle = 0;
+            let spinTimeout = null;
+
+            // ---------- CREATE HIDDEN HEARTS ----------
+            function createHiddenHearts() {
+                const container = document.querySelector('.container');
+                document.querySelectorAll('.hidden-heart').forEach(el => el.remove());
+
+                for (let i = 0; i < MAX_HEARTS; i++) {
+                    const heartBtn = document.createElement('button');
+                    heartBtn.className = 'hidden-heart';
+                    heartBtn.setAttribute('aria-label', 'Hidden heart, click to find');
+                    heartBtn.innerHTML = '<i class="fas fa-heart" aria-hidden="true"></i>';
+                    heartBtn.tabIndex = 0;
+                    
+                    const cW = container.clientWidth || 800;
+                    const cH = container.clientHeight || 900;
+                    const topMin = 180;
+                    const topMax = Math.max(topMin + 80, cH - 140);
+                    const leftMin = 50;
+                    const leftMax = Math.max(leftMin + 60, cW - 110);
+                    
+                    const left = Math.floor(Math.random() * (leftMax - leftMin) + leftMin);
+                    const top = Math.floor(Math.random() * (topMax - topMin) + topMin);
+                    
+                    heartBtn.style.left = left + 'px';
+                    heartBtn.style.top = top + 'px';
+                    heartBtn.style.position = 'absolute';
+
+                    heartBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        markHeartFound(heartBtn);
+                    });
+                    heartBtn.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            markHeartFound(heartBtn);
+                        }
+                    });
+
+                    container.appendChild(heartBtn);
                 }
-            });
+            }
 
-            // Add event listener to hint button
-            document.getElementById('hint-toggle').addEventListener('click', function() {
-                const hintBox = document.getElementById('hint-box');
-                const hintBtn = document.getElementById('hint-toggle');
-                hintBox.classList.toggle('visible');
+            // ---------- MARK HEART FOUND (with sound) ----------
+            function markHeartFound(heartElement) {
+                if (heartElement.classList.contains('found')) return;
+                if (heartsFound >= MAX_HEARTS) return;
                 
-                if (hintBox.classList.contains('visible')) {
-                    hintBtn.innerHTML = '<i class="fas fa-lightbulb" aria-hidden="true"></i> Hide Hint';
-                    hintBtn.classList.add('active');
-                    hintBtn.setAttribute('aria-expanded', 'true');
-                } else {
-                    hintBtn.innerHTML = '<i class="fas fa-lightbulb" aria-hidden="true"></i> Show Hint';
-                    hintBtn.classList.remove('active');
-                    hintBtn.setAttribute('aria-expanded', 'false');
-                }
-            });
-            
-            updateLevelDots();
-        }
+                // ✨ play heart pop sound ✨
+                playSound('heart');
+                
+                heartElement.classList.add('found');
+                heartElement.setAttribute('aria-pressed', 'true');
+                heartsFound++;
+                heartCountSpan.innerText = heartsFound;
 
-        // Function to load the final level with gifts
-        function loadFinalLevel() {
-            const finalData = scavengerHuntData.final;
-            
-            const finalContent = document.createElement('div');
-            finalContent.className = 'final-gift';
-            
-            let giftsHTML = '';
-            
-            finalData.gifts.forEach(gift => {
-                if (gift.type === "playlist") {
-                    giftsHTML += `
-                        <div class="gift-item">
-                            <h3><i class="fas fa-music" aria-hidden="true"></i> ${gift.title}</h3>
-                            <p>${gift.description}</p>
-                            <a href="${gift.link}" target="_blank" class="playlist-btn" aria-label="${gift.title}: ${gift.description} (opens in new window)">${gift.buttonText}</a>
-                        </div>
-                    `;
-                } else if (gift.type === "letter") {
-                    giftsHTML += `
-                        <div class="gift-item">
-                            <h3><i class="fas fa-envelope-open-text" aria-hidden="true"></i> ${gift.title}</h3>
-                            <p>${gift.description}</p>
-                            <div class="letter-content" style="margin-top: 15px; text-align: left; line-height: 1.6;">${gift.content}</div>
-                        </div>
-                    `;
-                } else if (gift.type === "image") {
-                    giftsHTML += `
-                        <div class="gift-item">
-                            <h3><i class="fas fa-image" aria-hidden="true"></i> ${gift.title}</h3>
-                            <p>${gift.description}</p>
-                            <div style="margin-top: 20px; padding: 20px; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); border-radius: 10px;">
-                                <i class="fas fa-heart" style="font-size: 3rem; color: white;" aria-hidden="true"></i>
-                                <p style="color: white; margin-top: 10px; font-weight: 600;">Our Friendship Symbol</p>
-                            </div>
-                        </div>
-                    `;
+                if (heartsFound >= 1) heartIcons[1]?.classList.add('found');
+                if (heartsFound >= 2) heartIcons[2]?.classList.add('found');
+                if (heartsFound >= 3) heartIcons[3]?.classList.add('found');
+
+                if (heartHuntMsg) {
+                    const tempMsg = document.createElement('div');
+                    tempMsg.className = 'feedback success';
+                    tempMsg.style.margin = '15px auto';
+                    tempMsg.style.maxWidth = '280px';
+                    tempMsg.innerHTML = `<i class="fas fa-heart"></i> +1 heart! (${heartsFound}/3)`;
+                    heartHuntMsg.appendChild(tempMsg);
+                    setTimeout(() => { tempMsg.remove(); }, 1800);
                 }
-            });
-            
-            finalContent.innerHTML = `
-                <div class="gift-icon" role="img" aria-label="Gift icon">
-                    <i class="fas fa-gift" aria-hidden="true"></i>
-                </div>
-                <h2 class="gift-title">${finalData.title}</h2>
-                <p style="font-size: 1.2rem; margin-bottom: 20px; max-width: 600px;">You've successfully completed the scavenger hunt! Here are your personalized gifts:</p>
-                ${giftsHTML}
-                <button class="playlist-btn" id="restart-btn" style="margin-top: 20px;" aria-label="Play the scavenger hunt again">
-                    <i class="fas fa-redo" aria-hidden="true"></i> Play Again
-                </button>
-            `;
-            
-            contentDiv.appendChild(finalContent);
-            
-            // Add event listener to restart button
-            document.getElementById('restart-btn').addEventListener('click', function() {
+
+                if (heartsFound === MAX_HEARTS && !heartsUnlocked) {
+                    heartsUnlocked = true;
+                    unlockScavengerHunt();
+                }
+            }
+
+            // ---------- UNLOCK SCAVENGER ----------
+            function unlockScavengerHunt() {
+                if (heartHuntMsg) heartHuntMsg.style.display = 'none';
+                levelIndicator.classList.remove('hide');
                 currentLevel = "level1";
                 loadLevel(currentLevel);
-            });
-        }
-
-        // Function to check password
-        function checkPassword() {
-            const input = document.getElementById('password-input');
-            const feedback = document.getElementById('feedback');
-            const levelData = scavengerHuntData[currentLevel];
-            
-            if (input.value.toLowerCase().trim() === levelData.password) {
-                // Correct password
-                feedback.className = "feedback success";
-                feedback.innerHTML = '<i class="fas fa-check-circle"></i> Correct! Unlocking next level...';
-                input.value = '';
-                
-                // Update level dots
-                const currentDot = document.getElementById(`dot${currentLevel.charAt(currentLevel.length-1)}`);
-                currentDot.classList.remove('active');
-                currentDot.classList.add('completed');
-                
-                // Move to next level after a delay
-                setTimeout(() => {
-                    currentLevel = levelData.nextLevel;
-                    loadLevel(currentLevel);
-                }, 1500);
-                
-            } else {
-                // Incorrect password
-                feedback.className = "feedback error";
-                feedback.innerHTML = '<i class="fas fa-times-circle"></i> Not quite right. Try again!';
-                
-                // Shake animation for wrong answer
-                input.style.animation = 'none';
-                setTimeout(() => {
-                    input.style.animation = 'shake 0.5s ease';
-                }, 10);
+                updateLevelDots();
+                createConfetti(20);
             }
-        }
 
-        // Function to update level dots
-        function updateLevelDots() {
-            levelDots.forEach((dot, index) => {
-                dot.classList.remove('active');
-                const levelNum = parseInt(currentLevel.charAt(currentLevel.length-1));
-                
-                // Mark previous levels as completed
-                if (index + 1 < levelNum) {
-                    dot.classList.add('completed');
-                    dot.setAttribute('aria-label', `Level ${index + 1}, completed`);
-                } else if (index + 1 === levelNum && currentLevel !== "final") {
-                    dot.classList.add('active');
-                    dot.setAttribute('aria-label', `Level ${index + 1}, current level`);
-                } else if (currentLevel === "final") {
-                    dot.classList.add('completed');
-                    dot.setAttribute('aria-label', `Level ${index + 1}, completed`);
-                } else {
-                    dot.setAttribute('aria-label', `Level ${index + 1}`);
+            // ---------- LOAD LEVEL ----------
+            function loadLevel(level) {
+                if (!heartsUnlocked) return;
+                mainContent.innerHTML = '';
+
+                if (level === "final") {
+                    loadFinalLevel();
+                    updateLevelDots();
+                    createConfetti(30);
+                    return;
                 }
-            });
-        }
-
-        // Create confetti animation for final level
-        function createConfetti() {
-            const container = document.querySelector('.container');
-            
-            for (let i = 0; i < 100; i++) {
-                const confetti = document.createElement('div');
-                confetti.className = 'confetti';
                 
-                // Random colors
-                const colors = ['#6a5acd', '#ff7eb3', '#7afcff', '#42d392', '#ffd166'];
-                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                // ⭐ special level5 : image + poem layout
+                if (level === "level5") {
+                    loadLevel5WithPoemAndImage();
+                    updateLevelDots();
+                    return;
+                }
                 
-                // Random position
-                confetti.style.left = Math.random() * 100 + '%';
+                const levelData = scavengerHuntData[level];
+                if (!levelData) return;
                 
-                // Random size
-                const size = Math.random() * 10 + 5;
-                confetti.style.width = size + 'px';
-                confetti.style.height = size + 'px';
+                const levelContent = document.createElement('div');
+                levelContent.className = 'level-content';
                 
-                // Random animation
-                const animationDuration = Math.random() * 3 + 2;
-                const animationDelay = Math.random() * 2;
+                const imageId = `level-img-${level}`;
                 
-                confetti.style.animation = `
-                    fall ${animationDuration}s ease ${animationDelay}s forwards,
-                    fadeOut 0.5s ease ${animationDuration + animationDelay - 0.5}s forwards
+                levelContent.innerHTML = `
+                    <h2 style="color: var(--primary); margin-bottom: 10px; font-size: 1.8rem;">✦ ${level.replace('level', 'Level ')} ✦</h2>
+                    <div id="${imageId}-container" style="text-align:center;">
+                        <img src="${levelData.image}" alt="memory" class="image-style level-image-hidden" id="${imageId}" loading="lazy" style="display:none;">
+                    </div>
+                    <div class="clue-box">
+                        <i class="fas fa-question-circle" style="color: var(--primary); margin-right: 8px;"></i>
+                        ${levelData.clue}
+                    </div>
+                    <div class="password-form">
+                        <label class="password-label" for="password-input-${level}"><i class="fas fa-lock-open"></i> answer small letter only</label>
+                        <div class="input-group">
+                            <input type="text" class="password-input" placeholder="type here..." id="password-input-${level}" autocomplete="off">
+                            <button class="submit-btn" id="submit-password-${level}">Unlock <i class="fas fa-arrow-right"></i></button>
+                        </div>
+                        <div class="feedback" id="feedback-${level}"></div>
+                        <div class="hint-box">
+                            <div class="hint-title"><i class="fas fa-feather-alt"></i> hint</div>
+                            <div>${levelData.hint}</div>
+                        </div>
+                    </div>
                 `;
                 
-                // Add keyframes for fall animation
-                const style = document.createElement('style');
-                style.textContent = `
-                    @keyframes fall {
-                        0% {
-                            top: -20px;
-                            opacity: 1;
-                            transform: rotate(0deg);
-                        }
-                        100% {
-                            top: 100%;
-                            opacity: 0;
-                            transform: rotate(${Math.random() * 360}deg);
-                        }
-                    }
-                    @keyframes fadeOut {
-                        to { opacity: 0; }
-                    }
-                `;
+                mainContent.appendChild(levelContent);
                 
-                document.head.appendChild(style);
-                container.appendChild(confetti);
-                
-                // Remove confetti after animation
-                setTimeout(() => {
-                    confetti.remove();
-                }, (animationDuration + animationDelay) * 1000);
+                document.getElementById(`submit-password-${level}`)?.addEventListener('click', function() {
+                    checkPassword(level, imageId);
+                });
+                document.getElementById(`password-input-${level}`)?.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') checkPassword(level, imageId);
+                });
             }
-        }
+
+            // ---------- 🌟 NEW: LEVEL 5 with IMAGE & POEM (and password) ----------
+            function loadLevel5WithPoemAndImage() {
+                const levelData = scavengerHuntData.level5;
+                if (!levelData) return;
+
+                const container = document.createElement('div');
+                container.className = 'level5-container';
+                
+                const imgId = 'acacia-img';
+                const poemHtml = levelData.poemLines.map(line => `<div>${line}</div>`).join('');
+                
+                container.innerHTML = `
+                    <h2 style="color: var(--dark); margin-bottom: 5px;">✦ level 5 ✦</h2>
+                    <p style="font-style:italic; color:var(--primary); margin-bottom: 25px;">the poetry of golden hour</p>
+                    
+                    <div class="poem-image-grid">
+                        <div class="memory-image-frame">
+                            <img src="${levelData.image}" alt="sunset tree" id="${imgId}" style="display:block; width:100%; border-radius:20px;">
+                        </div>
+                        <div class="poem-card">
+                            <div class="poem-title">${levelData.poemTitle}</div>
+                            <div class="poem-text">
+                                ${poemHtml}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dedication-note">
+                        <i class="fas fa-feather"></i> “Every sunset reminds me of the poem you read under the tree.”
+                    </div>
+                    
+                    <div class="clue-box" style="margin-top: 15px; background: #fff4ea;">
+                        <i class="fas fa-question-circle" style="color: var(--primary);"></i>
+                        ${levelData.clue}
+                    </div>
+                    
+                    <div class="password-form">
+                        <label class="password-label" for="password-level5"><i class="fas fa-lock"></i> what tree was that? (small letter)</label>
+                        <div class="input-group">
+                            <input type="text" class="password-input" id="password-level5" placeholder="type tree name..." autocomplete="off">
+                            <button class="submit-btn" id="submit-level5">Unlock 🌿</button>
+                        </div>
+                        <div class="feedback" id="feedback-level5"></div>
+                        <div class="hint-box">
+                            <i class="fas fa-leaf"></i> hint: ${levelData.hint}
+                        </div>
+                    </div>
+                `;
+                
+                mainContent.appendChild(container);
+                
+                // Password logic for level5 + sound
+                document.getElementById('submit-level5')?.addEventListener('click', function() {
+                    const input = document.getElementById('password-level5');
+                    const feedback = document.getElementById('feedback-level5');
+                    if (input.value.toLowerCase().trim() === levelData.password) {
+                        // 🎵 success sound
+                        playSound('success');
+                        
+                        feedback.className = "feedback success";
+                        feedback.innerHTML = '<i class="fas fa-check-circle"></i> Yes… under the acacia. → to final';
+                        
+                        const dot5 = document.getElementById('dot5');
+                        if (dot5) {
+                            dot5.classList.remove('active');
+                            dot5.classList.add('completed');
+                        }
+                        
+                        setTimeout(() => {
+                            currentLevel = levelData.nextLevel; // "final"
+                            loadLevel(currentLevel);
+                            updateLevelDots();
+                        }, 1600);
+                    } else {
+                        // 🎵 error sound
+                        playSound('error');
+                        feedback.className = "feedback error";
+                        feedback.innerHTML = '<i class="fas fa-times-circle"></i> not that tree…';
+                    }
+                });
+                
+                document.getElementById('password-level5')?.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        document.getElementById('submit-level5')?.click();
+                    }
+                });
+            }
+
+            // ---------- CHECK PASSWORD (with sound effects) ----------
+            function checkPassword(level, imageId) {
+                const input = document.getElementById(`password-input-${level}`);
+                const feedback = document.getElementById(`feedback-${level}`);
+                const levelData = scavengerHuntData[level];
+                
+                if (!input || !feedback || !levelData) return;
+                
+                if (input.value.toLowerCase().trim() === levelData.password) {
+                    // 🎵 SUCCESS CHIME
+                    playSound('success');
+                    
+                    const imgElement = document.getElementById(imageId);
+                    if (imgElement) {
+                        imgElement.style.display = 'inline-block';
+                        imgElement.classList.remove('level-image-hidden');
+                    }
+                    
+                    feedback.className = "feedback success";
+                    feedback.innerHTML = '<i class="fas fa-check-circle"></i> Correct! → next level';
+                    
+                    const levelNum = parseInt(level.charAt(level.length-1));
+                    const currentDot = document.getElementById(`dot${levelNum}`);
+                    if (currentDot) {
+                        currentDot.classList.remove('active');
+                        currentDot.classList.add('completed');
+                    }
+                    
+                    setTimeout(() => {
+                        currentLevel = levelData.nextLevel;
+                        loadLevel(currentLevel);
+                        updateLevelDots();
+                    }, 1500);
+                    
+                } else {
+                    // 🎵 ERROR SOUND
+                    playSound('error');
+                    
+                    feedback.className = "feedback error";
+                    feedback.innerHTML = '<i class="fas fa-times-circle"></i> Not quite. try again!';
+                    input.style.animation = 'shake 0.5s ease';
+                    setTimeout(() => { input.style.animation = ''; }, 500);
+                }
+            }
+
+            function updateLevelDots() {
+                const dots = document.querySelectorAll('.level-dot');
+                if (currentLevel === "final") {
+                    dots.forEach(d => {
+                        d.classList.remove('active');
+                        d.classList.add('completed');
+                    });
+                    return;
+                }
+                let levelNum = 0;
+                if (currentLevel === "level5") levelNum = 5;
+                else if (currentLevel.startsWith('level')) {
+                    levelNum = parseInt(currentLevel.charAt(currentLevel.length-1));
+                }
+                
+                dots.forEach((dot, idx) => {
+                    dot.classList.remove('active', 'completed');
+                    if (idx + 1 < levelNum) dot.classList.add('completed');
+                    else if (idx + 1 === levelNum) dot.classList.add('active');
+                });
+            }
+
+            // ---------- WHEEL FUNCTIONS (unchanged) ----------
+            function drawWheel(angle) {
+                if (!ctx || !wheelCanvas) return;
+                
+                const segments = wheelSegments.length;
+                const radius = wheelCanvas.width / 2;
+                const centerX = radius;
+                const centerY = radius;
+                
+                ctx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+                
+                for (let i = 0; i < segments; i++) {
+                    const startAngle = angle + (i * 2 * Math.PI / segments);
+                    const endAngle = startAngle + (2 * Math.PI / segments);
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY);
+                    ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                    ctx.closePath();
+                    
+                    ctx.fillStyle = segmentColors[i % segmentColors.length];
+                    ctx.fill();
+                    
+                    ctx.save();
+                    ctx.translate(centerX, centerY);
+                    ctx.rotate(startAngle + (Math.PI / segments));
+                    ctx.textAlign = "center";
+                    ctx.font = "bold 12px 'Segoe UI', 'Courier New', sans-serif";
+                    ctx.fillStyle = "#332244";
+                    ctx.shadowColor = "white";
+                    ctx.shadowBlur = 2;
+                    
+                    let shortText = wheelSegments[i].substring(0, 2);
+                    if (wheelSegments[i].includes('💖')) shortText = '💖';
+                    else if (wheelSegments[i].includes('🌸')) shortText = '🌸';
+                    else if (wheelSegments[i].includes('✨')) shortText = '✨';
+                    else if (wheelSegments[i].includes('🎁')) shortText = '🎁';
+                    else if (wheelSegments[i].includes('💌')) shortText = '💌';
+                    else if (wheelSegments[i].includes('🌹')) shortText = '🌹';
+                    else if (wheelSegments[i].includes('🍫')) shortText = '🍫';
+                    else if (wheelSegments[i].includes('☕')) shortText = '☕';
+                    
+                    ctx.fillText(shortText, radius * 0.65, 0);
+                    ctx.restore();
+                }
+                
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 15, 0, 2 * Math.PI);
+                ctx.fillStyle = "#fff9e6";
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX - 18, centerY - radius - 8);
+                ctx.lineTo(centerX, centerY - radius - 25);
+                ctx.lineTo(centerX + 18, centerY - radius - 8);
+                ctx.fillStyle = "#3a2c6e";
+                ctx.shadowBlur = 6;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            function initWheel() {
+                wheelCanvas = document.getElementById('wheelCanvas');
+                if (!wheelCanvas) {
+                    console.log("Wheel canvas not found");
+                    return;
+                }
+                
+                ctx = wheelCanvas.getContext('2d');
+                currentAngle = 0;
+                spinning = false;
+                drawWheel(currentAngle);
+                
+                const spinBtn = document.getElementById('spinButton');
+                if (spinBtn) {
+                    spinBtn.disabled = false;
+                    spinBtn.addEventListener('click', spinWheel);
+                }
+            }
+
+            function spinWheel() {
+                if (spinning) return;
+                spinning = true;
+                
+                const spinBtn = document.getElementById('spinButton');
+                if (spinBtn) spinBtn.disabled = true;
+                
+                let spins = 35;
+                let step = 0;
+                const spinAmount = Math.random() * 2 * Math.PI * 10 + 2 * Math.PI * 5;
+                const targetAngle = currentAngle + spinAmount;
+                
+                function animateSpin() {
+                    if (step < spins) {
+                        currentAngle += 0.45;
+                        drawWheel(currentAngle);
+                        step++;
+                        spinTimeout = setTimeout(animateSpin, 40);
+                    } else {
+                        currentAngle = targetAngle % (2 * Math.PI);
+                        drawWheel(currentAngle);
+                        
+                        const segmentSize = (2 * Math.PI) / wheelSegments.length;
+                        let resultIndex = Math.floor(((2 * Math.PI - (currentAngle % (2 * Math.PI))) % (2 * Math.PI)) / segmentSize);
+                        if (resultIndex >= wheelSegments.length) resultIndex = 0;
+                        
+                        const resultText = wheelSegments[resultIndex];
+                        const resultEl = document.getElementById('wheelResult');
+                        if (resultEl) {
+                            resultEl.innerHTML = `<i class="fas fa-heart" style="color:#ff6b8b;"></i> ${resultText} <i class="fas fa-heart" style="color:#ff6b8b;"></i>`;
+                        }
+                        
+                        spinning = false;
+                        if (spinBtn) spinBtn.disabled = false;
+                        createConfetti(15);
+                    }
+                }
+                
+                animateSpin();
+            }
+
+            // ---------- FINAL LEVEL WITH WHEEL ----------
+            function loadFinalLevel() {
+                mainContent.innerHTML = `
+                    <div class="final-gift" style="width:100%;">
+                        <div style="background: #ffe7f0; border-radius: 48px 20px 48px 20px; padding: 20px;">
+                            <img src="https://i.pinimg.com/originals/e2/e8/04/e2e8044a5538019a4ad21e05934ca8ba.gif" 
+                                 alt="sunset glow" style="width:100%; max-width:240px; border-radius: 30px; border: 5px solid white; margin: 10px auto; display:block;">
+                            
+                            <div class="letter-content"> <i class="fas fa-star" style="color: gold;"></i> &nbsp; Dear crush, <br><br>
+                                "I don't mean to hurt your feelings. I just want you to know that I can't deceive myself, you are still my sunshine today, tomorrow, and in the future. If you don't believe me, there's nothing I can do about it. I won't enter a relationship unless you are my partner. What I did with others was just to test myself how much I love you. But that's as far as it goes because I have no plans to move forward since I don't have the desire. It's because you are the one I want to be with."<br><br>
+                                "I hope you understand me. My true love for you, is bright like a new sunrise without thinking theres sunset waiting. There is no one who can replace you, because you are the only one I want to be with, even until your hair turns white, even till my last breath."<br><br>
+                                From the bottom of my heart,<br>
+                                I love you .<br><br>
+                                <span style="font-size:1.8rem;">💌</span><br>
+                                Happy Valentines,<br>
+                                <span style="font-size:1.4rem; font-family: cursive;">wency</span>
+                            </div>
+                            
+                            <div class="wheel-section">
+                                <h3 style="color:var(--primary); margin-bottom:15px;">
+                                    <i class="fas fa-dice-d6"></i> Spin for a Sweet Message!
+                                </h3>
+                                <div class="wheel-container">
+                                    <div class="canvas-wrapper">
+                                        <canvas id="wheelCanvas" width="300" height="300"></canvas>
+                                    </div>
+                                    <button class="spin-btn" id="spinButton">
+                                        <i class="fas fa-play"></i> SPIN
+                                    </button>
+                                    <div id="wheelResult" class="wheel-result">
+                                        ✨ spin to see your fortune ✨
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button class="playlist-btn" id="restartBtn">
+                                <i class="fas fa-redo-alt"></i> play again — hunt hearts
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                setTimeout(() => {
+                    initWheel();
+                }, 50);
+                
+                const restartBtn = document.getElementById('restartBtn');
+                if (restartBtn) {
+                    restartBtn.addEventListener('click', resetGame);
+                }
+            }
+
+            // ---------- RESET GAME ----------
+            function resetGame() {
+                heartsFound = 0;
+                heartsUnlocked = false;
+                heartCountSpan.innerText = '0';
+                
+                for (let i = 1; i <= 3; i++) {
+                    if (heartIcons[i]) heartIcons[i].classList.remove('found');
+                }
+                
+                if (heartHuntMsg) heartHuntMsg.style.display = 'block';
+                levelIndicator.classList.add('hide');
+                mainContent.innerHTML = '';
+                if (heartHuntMsg) mainContent.appendChild(heartHuntMsg);
+                
+                document.querySelectorAll('.hidden-heart').forEach(el => el.remove());
+                createHiddenHearts();
+                
+                document.querySelectorAll('.level-dot').forEach(d => d.classList.remove('active', 'completed'));
+                currentLevel = "level1";
+                
+                if (spinTimeout) clearTimeout(spinTimeout);
+                spinning = false;
+                wheelCanvas = null;
+                ctx = null;
+                currentAngle = 0;
+            }
+
+            // ---------- CONFETTI ----------
+            function createConfetti(amount = 20) {
+                const container = document.querySelector('.container');
+                for (let i = 0; i < amount; i++) {
+                    const conf = document.createElement('div');
+                    conf.className = 'confetti';
+                    conf.style.background = ['#6a5acd','#ff7eb3','#7afcff','#edf48d','#ffb347'][Math.floor(Math.random() * 5)];
+                    conf.style.left = Math.random() * 90 + 5 + '%';
+                    conf.style.top = '-20px';
+                    conf.style.width = Math.floor(Math.random() * 12 + 6) + 'px';
+                    conf.style.height = conf.style.width;
+                    conf.style.animation = `fall ${Math.random() * 3 + 2}s ease forwards`;
+                    container.appendChild(conf);
+                    setTimeout(() => conf.remove(), 4800);
+                }
+            }
+
+            // ---------- INITIALIZE ----------
+            window.addEventListener('load', function() {
+                createHiddenHearts();
+                levelIndicator.classList.add('hide');
+                if (heartHuntMsg) heartHuntMsg.style.display = 'block';
+            });
+
+            window.resetGame = resetGame;
+        })();
     </script>
 </body>
 </html>
